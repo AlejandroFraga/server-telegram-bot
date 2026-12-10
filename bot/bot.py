@@ -49,7 +49,7 @@ class ServerTelegramBot:
     def set_command_handlers(self):
         self.__application.add_handlers([CommandHandler(strings.command_start, self.command_start),
                                          CommandHandler(strings.command_status, self.command_status),
-                                         CommandHandler(strings.command_speedtest, self.command_speedtest),
+                                         CommandHandler(strings.command_speedtest, self.command_speedtest, block=False),
                                          CommandHandler(strings.command_top, self.command_top),
                                          CommandHandler(strings.command_block, self.command_block),
                                          CommandHandler(strings.command_restart, self.command_restart),

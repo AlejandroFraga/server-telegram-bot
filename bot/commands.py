@@ -1,3 +1,4 @@
+import asyncio
 import os
 import subprocess
 
@@ -14,7 +15,7 @@ async def command_status(update: Update):
 
 async def command_speedtest(update: Update):
     wait_message = await messages.send_message(update.effective_chat, strings.speedtest_wait_test, update.message.id, False)
-    result = subprocess.run([strings.speedtest_bash], stdout=subprocess.PIPE, encoding=strings.utf_8)
+    result = await asyncio.to_thread(subprocess.run, strings.speedtest_bash.split(strings.space), stdout=subprocess.PIPE, encoding=strings.utf_8)
     await messages.edit_message(wait_message, data_helper.format_speedtest(str(result.stdout)))
 
 

@@ -74,7 +74,7 @@ a_close_1: str = '">'
 a_close_2: str = '</a>'
 
 # Speedtest
-speedtest_bash: str = 'speedtest --accept-gdpr'
+speedtest_bash: str = 'speedtest --accept-license --accept-gdpr'
 utf_8: str = 'utf-8'
 
 # SECTIONS
