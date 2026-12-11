@@ -8,11 +8,12 @@ cd ${0%/*}
 
 printf "\nLaunching the Bot..."
 
-# Get the private data variables values
+# Get the private data variables values and pass them to the bot through the environment, so they aren't visible in the process list
 source ".private/data.txt"
+export bot_userId bot_apiToken
 
 cd bot
 source venv/bin/activate
-python3 bot.py $bot_userId $bot_apiToken &
+python3 bot.py &
 
 printf "\n\n"

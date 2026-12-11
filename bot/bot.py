@@ -1,6 +1,5 @@
 import logging
 import os
-import sys
 
 from telegram import Update
 from telegram.ext import ApplicationBuilder, Application, CommandHandler, CallbackQueryHandler, ContextTypes
@@ -9,7 +8,7 @@ import strings
 import commands
 import server_safety
 import callbacks
-from data_helper import is_list_of_size, get_date
+from data_helper import get_date
 
 # Create the log folder if it doesn't exist
 try:
@@ -100,9 +99,11 @@ class ServerTelegramBot:
         return self.__chat_id == chat_id
 
 
-def main(args) -> None:
-    if is_list_of_size(args, 3):
-        bot = ServerTelegramBot(int(args[1]), args[2])
+def main() -> None:
+    user_id, api_token = os.environ.get('bot_userId'), os.environ.get('bot_apiToken')
+
+    if user_id and api_token:
+        bot = ServerTelegramBot(int(user_id), api_token)
         bot.start()
 
     else:
@@ -110,4 +111,4 @@ def main(args) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv)
+    main()

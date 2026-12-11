@@ -15,21 +15,19 @@ else
 	rm -- "$0"
 fi
 
-# Remove speedtest
-printf "\nUninstalling speedtest...\n\n"
-sudo apt-get remove speedtest
+# Remove the bot launch from the server start script
+if [ -f /etc/init.d/start-server.sh ]; then
+	sudo sed -i "\|/server-telegram-bot/start.sh|d" /etc/init.d/start-server.sh
+fi
 
-# Remove python pip
-printf "\nUninstalling python3 pip...\n\n"
-sudo apt-get remove python3-pip
-
-# Remove python
-printf "\nUninstalling python3...\n\n"
-sudo apt-get remove python3
-
-# Remove git
-printf "\nUninstalling git...\n\n"
-sudo apt-get remove git
+# Remove the installed packages, asking before each one as other software may still need it
+for package in speedtest python3-venv python3-pip python3 git; do
+	read -p "Do you want to uninstall $package? " -n 1 -r REPLY; echo # Jump line
+	if [[ $REPLY =~ ^[Yy]$ ]]; then
+		printf "\nUninstalling $package...\n\n"
+		sudo apt-get remove $package
+	fi
+done
 
 # Remove the repository
 rm -rfv server-telegram-bot

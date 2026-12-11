@@ -1,27 +1,28 @@
 # Server [Telegram Bot][python-telegram-bot]
 
-A telegram bot to monitor the load, status and security of your server, that sends you messages informing about any problems or warnings
+A [Telegram][telegram] bot to monitor the load, status and security of your server, that sends you messages informing about any problems or warnings
 
 ## Table of contents
 
 - [Description](#description)
-- [Download and Instalation](#download-and-instalation)
-- [Project Goals](#project-goals)
-- [Posible future improvements](#posible-future-improvements)
+- [Download and Installation](#download-and-installation)
+- [Requirements](#requirements)
+- [Commands](#commands)
+- [Security warnings](#security-warnings)
+- [Possible future improvements](#possible-future-improvements)
 - [Tools and libraries](#tools-and-libraries)
 
 ## Description
 
 After I manually configured my personal server, I thought about the best way to monitor it.
 The first thing that came to my mind was the utopia that the server monitored itself.
-It would tell me who (at least the IP direction) is trying to connect to the the server as it happens whitout me having to login in and checking every time.
-It would even give me the option to turn off or restart remotely the server at any time, but specially when such fraudulent behaviour is detected.
-I would be able to do internet speed tests, to test latency and bandwith.
+It would tell me who (at least the IP address) is trying to connect to the server as it happens, without me having to log in and check every time.
+It would even give me the option to turn off or restart the server remotely at any time, but especially when such fraudulent behaviour is detected.
+I would be able to do internet speed tests, to test latency and bandwidth.
 I would be able to retrieve live information on running processes and system utilization (CPU, memory, disks, network, sensors).
-And all of this, without having to create my own webpage, app or portal in which see this information.
-Saving me a lot of time and work creating the 
+And all of this, without having to create my own webpage, app or portal in which to see this information, saving me a lot of time and work creating and maintaining it.
 
-## Download and Instalation
+## Download and Installation
 
 ```sh
 wget https://raw.githubusercontent.com/AlejandroFraga/server-telegram-bot/main/install.sh -O install.sh
@@ -29,77 +30,63 @@ sudo chmod u+x install.sh
 ./install.sh
 ```
 
-## Project Goals
+The installation downloads the project, installs python3 with the needed packages in a virtual env (`bot/venv`) and the [Speedtest CLI][speedtest-cli].
+Then it asks for the Telegram user id which will talk to the bot (any other user is ignored) and the Bot API token (given by [@BotFather][botfather] when creating the bot), and stores them in `.private/data.txt`, only readable by you.
+It also adds the bot to `/etc/init.d/start-server.sh`, creating it if no other project (like the [dns-checker][dns-checker]) did, so it's launched on every server start.
 
-WIP
+Run `./install.sh` again inside the project folder to change the data (leave a value empty to keep it), `./start.sh` and `./stop.sh` to launch and stop the bot, and `./uninstall.sh` to remove it (it asks before uninstalling each package, as other software may still need it).
 
-## Posible future improvements
+The bot logs its warnings and errors in `bot/logs/`.
 
- - - [ ] Command to see the access tries in detail
- - - [ ] Control message length limits
+## Requirements
+
+- A Debian based server, as the installation uses `apt-get` and `update-rc.d`
+- The user running the bot must be able to read the system journal to detect the access tries, for example being in the `adm` group: `sudo usermod -aG adm $USER`
+- The user running the bot must be able to run `iptables` and `shutdown` with `sudo` without a password, to block IPs and restart or shut down the server. For example, adding with `sudo visudo -f /etc/sudoers.d/server-telegram-bot`:
+  ```
+  your_user ALL=(root) NOPASSWD: /usr/sbin/iptables, /usr/sbin/shutdown
+  ```
+
+## Commands
+
+- `/start`: Bot manual (same as `/help`)
+- `/status`: Status of the server (cores, threads, free RAM and disk), with buttons to see the CPUs, temperatures, RAM, processes, network and disks
+- `/speedtest`: Internet speed test with the Speedtest CLI by Ookla
+- `/top`: Top access tries to the server, by IP
+- `/block <ip>`: Block an IP with iptables, after confirming it
+- `/restart`: Restart the server, after confirming it
+- `/shutdown`: Shut down the server, after confirming it
+- `/help`: Bot manual
+
+## Security warnings
+
+Every 5 seconds the bot reads the SSH log of the current boot (`journalctl -u ssh.service -b`), and sends a warning for every new line with an IP, with a link to its location and buttons to block it or shut down the server.
+Local IPs (`127.0.0.1`, `0.0.0.0` and `192.168.x.x`) are ignored.
+
+## Possible future improvements
+
+- [ ] Command to see the access tries in detail
+- [ ] Control message length limits
 
 ## Tools and libraries
 
-### [python-telegram-bot][python-telegram-bot]
+All of them are installed by `install.sh`.
 
-This library provides a pure Python interface for the Telegram Bot API. It's compatible with Python versions 3.6+.
-
-You can install or upgrade python-telegram-bot with:
-
-```sh
-pip install python-telegram-bot --upgrade
-```
-
-Or you can install from source with:
-
-```sh
-git clone https://github.com/python-telegram-bot/python-telegram-bot --recursive
-cd python-telegram-bot
-python setup.py install
-```
-
-### [psutil][psutil]
-
-psutil (process and system utilities) is a cross-platform library for retrieving information on running processes and system utilization (CPU, memory, disks, network, sensors) in Python. It is useful mainly for system monitoring, profiling and limiting process resources and management of running processes. It implements many functionalities offered by classic UNIX command line tools such as ps, top, iotop, lsof, netstat, ifconfig, free and others. psutil currently supports the following platforms:
-
-- Linux
-- Windows
-- macOS
-- FreeBSD, OpenBSD, NetBSD
-- Sun Solaris
-- AIX
-...both 32-bit and 64-bit architectures. Supported Python versions are 2.6, 2.7 and 3.4+, PyPy 2.7 and 3.X.
-
-You can install or upgrade psutil with:
-
-```sh
-pip install psutil --upgrade
-```
-
-### [Speedtest CLI][speedtest-cli]
-
-Speedtest CLI brings the trusted technology and global server network behind Speedtest to the command line. Built for software developers, system administrators and computer enthusiasts alike, Speedtest CLI is the first official Linux-native Speedtest application backed by Ookla®.
-
-You can install Speedtest CLI with:
-
-```sh
-## If migrating from prior bintray install instructions please first...
-# sudo rm /etc/apt/sources.list.d/speedtest.list
-# sudo apt-get update
-# sudo apt-get remove speedtest
-## Other non-official binaries will conflict with Speedtest CLI
-# Example how to remove using apt-get
-# sudo apt-get remove speedtest-cli
-sudo apt-get install curl
-curl -s https://packagecloud.io/install/repositories/ookla/speedtest-cli/script.deb.sh | sudo bash
-sudo apt-get install speedtest
-```
+- [python-telegram-bot][python-telegram-bot], with its job-queue extra: Python interface for the Telegram Bot API, used to talk with you and to schedule the security checks
+- [psutil][psutil]: Information on running processes and system utilization (CPU, memory, disks, network, sensors), used by `/status`
+- [emoji][emoji]: Emoji codes for the messages
+- [requests][requests]: HTTP library, used to get the public IP of the server
+- [Speedtest CLI][speedtest-cli]: Official Speedtest command line application by Ookla, used by `/speedtest`
 
 
 [//]: # (All links)
 
+[botfather]: <https://t.me/BotFather>
+[dns-checker]: <https://github.com/AlejandroFraga/dns-checker>
+[emoji]: <https://github.com/carpedm20/emoji>
 [python-telegram-bot]: <https://github.com/python-telegram-bot/python-telegram-bot>
 [psutil]: <https://github.com/giampaolo/psutil>
+[requests]: <https://github.com/psf/requests>
 [server]: <http://alejandrofraga.me>
 [speedtest-cli]: <https://www.speedtest.net/apps/cli>
 [telegram]: <https://en.wikipedia.org/wiki/Telegram_(software)>
